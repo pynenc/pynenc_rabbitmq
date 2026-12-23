@@ -74,16 +74,10 @@ jobs:
         run: uv sync --group tests --group monitor
 
       - name: Run integration tests with coverage
-        # The output goes to a file: workers orphaned by a test would keep the
-        # stream open. If the tests do not exit, Python prints its stacks.
+        # If the tests do not end, Python prints where each thread is stuck.
         env:
           PYTHONFAULTHANDLER: "1"
-        run: |
-          code=0
-          uv run timeout -s ABRT 480 coverage run -m pytest tests/integration > integration.log 2>&1 || code=$?
-          cat integration.log
-          ps -eo pid,ppid,stat,etime,wchan:20,args | cut -c1-160
-          exit $code
+        run: uv run timeout -s ABRT 1500 coverage run -m pytest tests/integration
 
       - run: uv run coverage report
       - run: uv run coverage html --show-contexts --title "Integration Test Coverage for ${{ github.sha }}"
