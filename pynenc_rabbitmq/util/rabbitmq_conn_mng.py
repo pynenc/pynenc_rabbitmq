@@ -1,6 +1,7 @@
 """RabbitMQ connection management with thread safety."""
 
 import logging
+import os
 import threading
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
@@ -16,12 +17,17 @@ logger = logging.getLogger(__name__)
 
 
 class ConnectionManager:
-    """Manages RabbitMQ connections with thread safety using thread-local storage."""
+    """
+    Keeps one RabbitMQ connection per thread and process.
+
+    A forked worker inherits the connection of its parent. Two processes on one
+    connection mix up their replies and lose messages, so a connection is used
+    and closed only by the process that opened it.
+    """
 
     def __init__(self, conf: "ConfigRabbitMq") -> None:
         self.conf = conf
         self._local = threading.local()
-        self._lock = threading.RLock()
 
     def _get_connection_parameters(self) -> pika.ConnectionParameters:
         """
@@ -43,6 +49,13 @@ class ConnectionManager:
             retry_delay=self.conf.rabbitmq_retry_delay,
         )
 
+    def _own_connection(self) -> pika.BlockingConnection | None:
+        """Return this thread's connection, unless a parent process opened it."""
+        if getattr(self._local, "pid", None) != os.getpid():
+            return None
+        connection: pika.BlockingConnection | None = self._local.connection
+        return connection
+
     def _ensure_connection(self) -> pika.BlockingConnection:
         """
         Ensure we have a valid thread-local connection.
@@ -51,33 +64,21 @@ class ConnectionManager:
 
         :return: Active BlockingConnection instance for current thread
         """
-        # Check if current thread has a connection
-        if (
-            not hasattr(self._local, "connection")
-            or self._local.connection is None
-            or self._local.connection.is_closed
-        ):
-            with self._lock:
-                # Double-check after acquiring lock
-                if (
-                    not hasattr(self._local, "connection")
-                    or self._local.connection is None
-                    or self._local.connection.is_closed
-                ):
-                    logger.info(
-                        "Creating new RabbitMQ connection for thread %s to %s:%s/%s",
-                        threading.current_thread().name,
-                        self.conf.rabbitmq_host,
-                        self.conf.rabbitmq_port,
-                        self.conf.rabbitmq_virtual_host,
-                    )
-                    params = self._get_connection_parameters()
-                    self._local.connection = pika.BlockingConnection(params)
-                    logger.info(
-                        "RabbitMQ connection established for thread %s",
-                        threading.current_thread().name,
-                    )
-        return self._local.connection
+        connection = self._own_connection()
+        if connection is None or connection.is_closed:
+            thread_name = threading.current_thread().name
+            logger.info(
+                "Creating new RabbitMQ connection for thread %s to %s:%s/%s",
+                thread_name,
+                self.conf.rabbitmq_host,
+                self.conf.rabbitmq_port,
+                self.conf.rabbitmq_virtual_host,
+            )
+            connection = pika.BlockingConnection(self._get_connection_parameters())
+            self._local.connection = connection
+            self._local.pid = os.getpid()
+            logger.info("RabbitMQ connection established for thread %s", thread_name)
+        return connection
 
     @contextmanager
     def get_channel(
@@ -108,16 +109,18 @@ class ConnectionManager:
                 logger.debug("Error closing channel (may already be closed): %s", e)
 
     def close(self) -> None:
-        """Close the thread-local connection if open."""
-        if hasattr(self._local, "connection") and self._local.connection is not None:
-            try:
-                if not self._local.connection.is_closed:
-                    self._local.connection.close()
-                    logger.info(
-                        "RabbitMQ connection closed for thread %s",
-                        threading.current_thread().name,
-                    )
-            except Exception as e:
-                logger.debug("Error closing connection (may already be closed): %s", e)
-            finally:
-                self._local.connection = None
+        """Close this thread's connection if this process opened it."""
+        connection = self._own_connection()
+        if connection is None:
+            return
+        try:
+            if not connection.is_closed:
+                connection.close()
+                logger.info(
+                    "RabbitMQ connection closed for thread %s",
+                    threading.current_thread().name,
+                )
+        except Exception as e:
+            logger.debug("Error closing connection (may already be closed): %s", e)
+        finally:
+            self._local.connection = None

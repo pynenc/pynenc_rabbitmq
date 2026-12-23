@@ -1,6 +1,6 @@
 [project]
 name = "pynenc-rabbitmq"
-version = "0.4.0"
+version = "0.4.1"
 description = "RabbitMQ plugin for pynenc, a distributed task queue for Python."
 authors = [{ name = "Luis Diaz", email = "code.luis.diaz@proton.me" }]
 license = { text = "MIT License" }
