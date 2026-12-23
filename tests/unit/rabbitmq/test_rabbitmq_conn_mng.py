@@ -239,3 +239,20 @@ def test_close_should_handle_no_connection(rabbitmq_config: ConfigRabbitMq) -> N
     assert (
         not hasattr(manager._local, "connection") or manager._local.connection is None
     )
+
+
+@patch("pynenc_rabbitmq.util.rabbitmq_conn_mng.pika.BlockingConnection")
+def test_forked_process_should_not_touch_the_connection_of_its_parent(
+    mock_blocking_connection: MagicMock, rabbitmq_config: ConfigRabbitMq
+) -> None:
+    """A forked worker inherits the parent's connection but must open its own."""
+    parent_conn, child_conn = MagicMock(is_closed=False), MagicMock(is_closed=False)
+    mock_blocking_connection.side_effect = [parent_conn, child_conn]
+    manager = ConnectionManager(rabbitmq_config)
+    assert manager._ensure_connection() is parent_conn
+
+    with patch("pynenc_rabbitmq.util.rabbitmq_conn_mng.os.getpid", return_value=-1):
+        manager.close()
+        parent_conn.close.assert_not_called()
+        assert manager._ensure_connection() is child_conn
+        assert manager._ensure_connection() is child_conn
