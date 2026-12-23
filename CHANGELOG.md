@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 - 2026-12-23
+
+### Fixed
+
+- A worker process forked from a connected parent now opens its own RabbitMQ
+  connection. Sharing the parent's connection could lose tasks on Linux.
+
 ## 0.4.0 - 2026-08-31
 
 ### Added
