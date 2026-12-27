@@ -83,7 +83,7 @@ Thread-safe connections, message persistence, automatic retries, and queue namin
 
 Part of the **[Pynenc](https://pynenc.readthedocs.io/) ecosystem** ·
 [Redis Plugin](https://pynenc-redis.readthedocs.io/) ·
-[MongoDB Plugin](https://pynenc-mongodb.readthedocs.io/)
+[MongoDB Plugin](https://pynenc-mongo.readthedocs.io/)
 
 ```{toctree}
 :hidden:
@@ -109,5 +109,5 @@ apidocs/index.rst
 
 Pynenc Docs <https://pynenc.readthedocs.io/>
 Redis Plugin <https://pynenc-redis.readthedocs.io/>
-MongoDB Plugin <https://pynenc-mongodb.readthedocs.io/>
+MongoDB Plugin <https://pynenc-mongo.readthedocs.io/>
 ```

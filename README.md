@@ -12,10 +12,10 @@
     <a href="https://pypi.org/project/pynenc-rabbitmq" target="_blank">
         <img src="https://img.shields.io/pypi/pyversions/pynenc-rabbitmq.svg?color=%2334D058" alt="Supported Python versions">
     </a>
-    <a href="https://github.com/pynenc/pynenc-rabbitmq/commits/main">
+    <a href="https://github.com/pynenc/pynenc_rabbitmq/commits/main">
         <img src="https://img.shields.io/github/last-commit/pynenc/pynenc-rabbitmq" alt="GitHub last commit">
     </a>
-    <a href="https://github.com/pynenc/pynenc-rabbitmq/blob/main/LICENSE">
+    <a href="https://github.com/pynenc/pynenc_rabbitmq/blob/main/LICENSE">
         <img src="https://img.shields.io/github/license/pynenc/pynenc-rabbitmq" alt="GitHub license">
     </a>
 </p>
@@ -26,11 +26,11 @@
 
 **Pynenc Documentation**: <a href="https://docs.pynenc.org" target="_blank">https://docs.pynenc.org</a>
 
-**Source Code**: <a href="https://github.com/pynenc/pynenc-rabbitmq" target="_blank">https://github.com/pynenc/pynenc-rabbitmq</a>
+**Source Code**: <a href="https://github.com/pynenc/pynenc_rabbitmq" target="_blank">https://github.com/pynenc/pynenc_rabbitmq</a>
 
 ---
 
-The `pynenc-rabbitmq` plugin adds a durable RabbitMQ message broker to [Pynenc](https://github.com/pynenc/pynenc). Since RabbitMQ only covers brokering, pair it with the [Redis](https://github.com/pynenc/pynenc-redis) or [MongoDB](https://github.com/pynenc/pynenc-mongodb) plugin for the full Pynenc stack (orchestrator, state backend, triggers, client data store).
+The `pynenc-rabbitmq` plugin adds a durable RabbitMQ message broker to [Pynenc](https://github.com/pynenc/pynenc). Since RabbitMQ only covers brokering, pair it with the [Redis](https://github.com/pynenc/pynenc_redis) or [MongoDB](https://github.com/pynenc/pynenc_mongo) plugin for the full Pynenc stack (orchestrator, state backend, triggers, client data store).
 
 ## Component
 
@@ -133,8 +133,8 @@ PYNENC__RABBITMQ__VIRTUAL_HOST="/"
 
 ## Related Plugins
 
-- **[pynenc-redis](https://github.com/pynenc/pynenc-redis)**: Full-stack Redis backend (orchestrator, broker, state, triggers, client data store)
-- **[pynenc-mongodb](https://github.com/pynenc/pynenc-mongodb)**: Full-stack MongoDB backend
+- **[pynenc-redis](https://github.com/pynenc/pynenc_redis)**: Full-stack Redis backend (orchestrator, broker, state, triggers, client data store)
+- **[pynenc-mongodb](https://github.com/pynenc/pynenc_mongo)**: Full-stack MongoDB backend
 
 ## License
 

@@ -18,7 +18,7 @@ To contribute to pynenc-rabbitmq once it's open for contributions, follow these 
 2. **Clone the Fork**: Clone your fork to your local machine.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/pynenc-rabbitmq.git
+git clone https://github.com/YOUR_USERNAME/pynenc_rabbitmq.git
 cd pynenc-rabbitmq
 ```
 
